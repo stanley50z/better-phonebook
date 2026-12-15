@@ -51,7 +51,7 @@ Suggested tags, if available, are Mod, Quality of Life, Gameplay and Automation.
 
 ### Upload files
 
-The [item template](item.vdf) targets [Probably Stolen](https://store.steampowered.com/app/4348910/) and starts with a new item ID of `0` and [private visibility](https://partner.steamgames.com/doc/api/ISteamRemoteStorage#ERemoteStoragePublishedFileVisibility) of `2`. Use a working copy with absolute paths to the staged content directory and the cover. The [upload guide](https://partner.steamgames.com/doc/features/workshop/implementation) describes the fields and where the assigned item ID is recorded. Keep that ID for updates.
+The [item template](item.vdf) updates [Better Phonebook on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3856703445) with item ID `3856703445` and [public visibility](https://partner.steamgames.com/doc/api/ISteamRemoteStorage#ERemoteStoragePublishedFileVisibility) of `0`. Use a working copy with absolute paths to the staged content directory and the cover. Update the change note for each version. See the [upload guide](https://partner.steamgames.com/doc/features/workshop/implementation) for the item fields.
 
 Stage only `BetterPhonebook.dll` and [manifest.xml](../../manifest.xml). Keep the cover and gallery separate. Use the BBCode file for the listing.
 

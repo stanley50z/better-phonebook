@@ -8,7 +8,7 @@ Phone text appears immediately. The game still handles choices, story actions, f
 
 ## Install
 
-Download the [latest release](https://github.com/stanley50z/better-phonebook/releases/latest) and extract the ZIP into the game's `Mods` folder. Check that `Mods/BetterPhonebook/` contains `manifest.xml` and `BetterPhonebook.dll`. Enable **Better Phonebook** in the Mods menu and restart the game. Tested on 1.0.1.5.
+Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3856703445) or download the [latest release](https://github.com/stanley50z/better-phonebook/releases/latest). For a manual install, extract the ZIP into the game's `Mods` folder. Check that `Mods/BetterPhonebook/` contains `manifest.xml` and `BetterPhonebook.dll`. Enable **Better Phonebook** in the Mods menu and restart the game. Tested on 1.0.1.5.
 
 ## Contact edits and repeat orders
 

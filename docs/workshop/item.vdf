@@ -1,10 +1,10 @@
 "workshopitem"
 {
     "appid"           "4348910"
-    "publishedfileid" "0"
+    "publishedfileid" "3856703445"
     "contentfolder"   "<absolute-content-directory>"
     "previewfile"     "<absolute-preview-file>"
-    "visibility"      "2"
+    "visibility"      "0"
     "title"           "Better Phonebook / 电话簿优化"
     "changenote"      "1.0.2 - First release with instant Quick Dial, faster calls, editable contacts and optional supplier auto-orders. 首次发布，支持自动收录号码、快速通话、编辑联系人和可选的自动订货。"
 }
