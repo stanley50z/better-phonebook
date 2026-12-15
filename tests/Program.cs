@@ -55,10 +55,14 @@ static class Checks
         Hooks.Patch(AccessTools.Method(typeof(UnityEngine.Debug), "LogError", new[] { typeof(object) }),
             prefix: new HarmonyMethod(typeof(Checks), nameof(Error)));
         Stub(typeof(PhoneUIManager), "OnPhoneDialogEnd", nameof(NoOp));
+        // Unity's native file paths and JSON are unavailable outside the player.
+        foreach (string method in new[] { "Load", "Save" })
+            Hooks.Patch(AccessTools.Method(typeof(ModConfig), method), transpiler: new HarmonyMethod(typeof(Checks), nameof(SkipConfigIO)));
         AccessTools.PropertySetter(typeof(PhoneUIManager), "Instance").Invoke(null, new object[] { Bare<PhoneUIManager>() });
         var entry = new ModEntry();
         entry.Init(manifest);
         entry.OnEnable();
+        Features(ModConfig.Find(manifest.ID));
         Timing();
         Registry();
         Editing();
@@ -109,6 +113,8 @@ static class Checks
     static void Stub(Type type, string method, string stub) =>
         Hooks.Patch(AccessTools.Method(type, method), prefix: new HarmonyMethod(typeof(Checks), stub));
     static bool NoOp() => false;
+    static IEnumerable<CodeInstruction> SkipConfigIO(IEnumerable<CodeInstruction> instructions) =>
+        new[] { new CodeInstruction(System.Reflection.Emit.OpCodes.Ret) };
     static bool Error(object message) { Console.Error.WriteLine(message); return false; }
     static bool PlainText(Dialogue __instance, string title, string text, ref Dialogue __result)
     {
@@ -139,6 +145,56 @@ static class Checks
     }
 
     static void Sleep() => AccessTools.Method(typeof(ModHook), "FireOnGoingSleepLate").Invoke(null, null);
+
+    // Exercise overlapping settings against the real supplier registry and overnight hook.
+    static void Features(ModConfig config)
+    {
+        Check(config.Entries.Count == 4 && config.Sections.Single() == "Features" &&
+            config.Entries.All(e => e is ConfigEntry<bool> { Value: true } && !e.RequiresRestart),
+            "Four enabled feature switches in one Mods menu list");
+        var store = NewStore();
+        var miner = store.PhoneClientDict[56371];
+        miner.phoneState = State.Regular;
+        Contacts.Save(0, 56371, "Ore", Batch.Small);
+        Contacts.Save(0, 1234, "Custom", Batch.Off);
+        ModEntry.EarlyDial.Set(false);
+        Check(!miner.ShownInPhoneBook() && PhoneSettings.ManualRows().Single().Number == 1234,
+            "A saved alias and batch cannot bypass the first call when early dialing is off");
+        miner.dialedBefore = true;
+        Check(miner.ShownInPhoneBook(), "Ordinary dialed contacts remain available");
+        ModEntry.EarlyDial.Set(true);
+        ModEntry.FasterCalls.Set(false);
+        var delay = new object[] { 1.5f };
+        foreach (var method in new[] { "SkipRinging", "SkipPickup", "SkipPause" })
+            AccessTools.Method(typeof(ModEntry), method).Invoke(null, delay);
+        var phone = Bare<DialoguePhoneUIManager>();
+        bool ended = false;
+        phone.currentDialog = new Dialogue().SetEndAction(() => ended = true);
+        AccessTools.Method(typeof(ModEntry), "FinishLine").Invoke(null, new object[] { phone });
+        Check((float)delay[0] == 1.5f && !ended, "Normal call timing leaves end actions to the game");
+        ModEntry.AutoOrders.Set(false);
+        Contacts.Edit(56371, "56371", "New name", Batch.Off);
+        Sleep();
+        Check(store.futurStoreClientIdQueue.Count == 0 && store.nightLogs.Count == 0 &&
+            Contacts.Read(56371).Order == Batch.Small, "Pausing orders preserves schedules across renames");
+        Contacts.Remove(56371);
+        Check(PhoneSettings.ShowGear && !miner.ShownInPhoneBook(), "Hiding a shortcut still works while orders are paused");
+        ModEntry.EditContacts.Set(false);
+        Check(!PhoneSettings.ShowGear && miner.ShownInPhoneBook() && !PhoneSettings.ManualRows().Any(),
+            "Disabling edits and orders hides the gear and restores game contacts");
+        ModEntry.EditContacts.Set(true);
+        Check(!miner.ShownInPhoneBook() && PhoneSettings.ManualRows().Single().Number == 1234,
+            "Re-enabling edits restores hidden and added shortcuts");
+        Contacts.Save(0, 56371, "Ore", Batch.Small);
+        ModEntry.EditContacts.Set(false);
+        ModEntry.AutoOrders.Set(true);
+        Check(PhoneSettings.ShowGear && Contacts.Visible().Single().Number == 56371 && Contacts.Label(Contacts.Read(56371)) != "Ore",
+            "Orders-only gear shows suppliers without nicknames");
+        Sleep();
+        Check(store.futurStoreClientIdQueue.Single() == "courrierMining" && Contacts.Read(56371).Name == "Ore",
+            "Orders resume independently of contact editing and faster calls");
+        config.ResetToDefaults();
+    }
 
     // Simulate the countdown values supplied by the phone without rendering its bubbles.
     static void Timing()

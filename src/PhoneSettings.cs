@@ -12,11 +12,23 @@ internal static class PhoneSettings
     private const string WindowId = "better_phonebook.contacts";
     private static RectTransform gear;
     private static CustomUIWindow window;
+    internal static bool ShowGear => ModEntry.Enabled && (ModEntry.EditContacts.Value || ModEntry.AutoOrders.Value);
+
+    // Rebuild the gear and Quick Dial without interrupting an active phone call.
+    internal static void Applied(string modId)
+    {
+        if (modId != ModEntry.EditContacts.Config.ModId) return;
+        Detach();
+        var phone = PhoneUIManager.Instance;
+        if (phone == null || !phone.phonePanel.activeInHierarchy) return;
+        Attach(phone);
+        RefreshBook();
+    }
 
     [HarmonyPostfix, HarmonyPatch(typeof(PhoneUIManager), nameof(PhoneUIManager.OpenUI))]
     private static void Attach(PhoneUIManager __instance)
     {
-        if (!ModEntry.Enabled || CustomUIManager.Instance == null) return;
+        if (!ShowGear || CustomUIManager.Instance == null) return;
         var panel = (RectTransform)__instance.phonePanel.transform;
         if (gear != null && gear.parent == panel) return;
         Detach();
@@ -24,7 +36,8 @@ internal static class PhoneSettings
         // BuildInto would put a layout group on the phone and move the keypad.
         var builder = new CustomUIBuilder(manager, new CustomUIWindow(), panel);
         builder.AddIconButton(manager.spriteSetting, 32, Toggle, manager.spriteSettingHL, WindowId)
-            .WithTooltip("Edit contacts and auto-orders");
+            .WithTooltip(!ModEntry.EditContacts.Value ? "Manage auto-orders" :
+                ModEntry.AutoOrders.Value ? "Edit contacts and auto-orders" : "Edit contacts");
         gear = builder.Last.Rect;
         gear.anchorMin = gear.anchorMax = gear.pivot = Vector2.one;
         gear.sizeDelta = new Vector2(32, 32);
@@ -55,7 +68,7 @@ internal static class PhoneSettings
     [HarmonyPostfix, HarmonyPatch(typeof(PhoneUIManager), nameof(PhoneUIManager.IsPhoneBookShown))]
     private static void IncludeManualBook(ref bool __result)
     {
-        if (ModEntry.Enabled && !__result) __result = Contacts.Saved().Any();
+        if (ModEntry.Enabled && !__result) __result = ManualRows().Any();
     }
 
     [HarmonyPostfix, HarmonyPatch(typeof(PhoneBookUIManager), nameof(PhoneBookUIManager.OpenUI))]
@@ -69,19 +82,27 @@ internal static class PhoneSettings
         }
     }
 
-    // A manually entered number can move into the native list when its provider loads.
-    internal static System.Collections.Generic.IEnumerable<Contact> ManualRows() =>
-        Contacts.Saved().Where(c => StorePhoneClient.GetPhoneClientByNumber(c.Number)?.ShownInPhoneBook() != true);
+    // Never re-add an undialed supplier just because it has a saved nickname or order.
+    internal static System.Collections.Generic.IEnumerable<Contact> ManualRows()
+    {
+        if (!ModEntry.EditContacts.Value) yield break;
+        foreach (var contact in Contacts.Saved())
+        {
+            var client = StorePhoneClient.GetPhoneClientByNumber(contact.Number);
+            if (client == null || (!Contacts.Unlocked(client) && !client.ShownInPhoneBook())) yield return contact;
+        }
+    }
 
     // Only touch the caption for a renamed or otherwise unnamed number.
     [HarmonyPostfix, HarmonyPatch(typeof(ContactElement), nameof(ContactElement.OnInit))]
     private static void Caption(ContactElement __instance, long targetNumber)
     {
-        if (!ModEntry.Enabled) return;
-        var contact = Contacts.Read(targetNumber);
+        if (!ModEntry.ChangesBook) return;
         var client = StorePhoneClient.GetPhoneClientByNumber(targetNumber);
-        if (client?.phoneState is State.Introduction or State.Responding)
+        if (ModEntry.EarlyDial.Value && client?.phoneState is State.Introduction or State.Responding)
             __instance.statusTMP.text = LocHelper.GetLocalizedMechanic("mech_contact_ready");
+        if (!ModEntry.EditContacts.Value) return;
+        var contact = Contacts.Read(targetNumber);
         if (contact.Name.Length == 0 && Contacts.Unlocked(client) && !string.IsNullOrWhiteSpace(__instance.titleTMP.text)) return;
         __instance.titleTMP.richText = false;
         __instance.titleTMP.text = Contacts.Label(contact);
@@ -107,18 +128,30 @@ internal static class PhoneSettings
     // Keep the prefab's text layout. Ellipsis can discard the entire line on short buttons.
     private static void ListContacts()
     {
-        var b = Page("Better Phonebook");
-        b.AddButton("Add contact", () => Editor(new Contact(0, "")));
-        b.Last.SetFlexible(1, 0);
+        bool editing = ModEntry.EditContacts.Value;
+        var b = Page(editing ? "Better Phonebook" : "Auto-orders");
+        if (editing)
+        {
+            b.AddButton("Add contact", () => Editor(new Contact(0, "")));
+            b.Last.SetFlexible(1, 0);
+        }
         b.BeginScrollFlexible();
+        bool any = false;
         foreach (var contact in Contacts.Visible())
         {
+            any = true;
             string label = Contacts.Label(contact);
             if (label != contact.Number.ToString()) label += $"   {contact.Number}";
-            if (contact.Order != Batch.Off) label += $"   (Auto: {contact.Order})";
+            if (ModEntry.AutoOrders.Value && contact.Order != Batch.Off) label += $"   (Auto: {contact.Order})";
             b.AddButton(label, () => Editor(contact));
             b.Last.text.richText = false;
             b.Last.SetPreferredSize(-1, 36).SetFlexible(1, 0);
+        }
+        if (!editing)
+        {
+            if (!any) b.AddLabel("No suppliers available. Unlock a supplier or restore a removed contact.");
+            b.End().Show();
+            return;
         }
         foreach (var pair in PlayerStore.Instance.PhoneClientDict)
         {
@@ -140,19 +173,22 @@ internal static class PhoneSettings
         bool adding = original == 0;
         string digits = adding ? "" : original.ToString();
         var client = StorePhoneClient.GetPhoneClientByNumber(original);
-        bool supplier = Orders.IsSupplier(original, client);
-        var b = Page(adding ? "Add contact" : "Edit contact");
-        b.AddLabel("Name").AddInput(adding ? "Contact name" : Contacts.Label(contact), contact.Name);
-        var name = b.Last.SetFlexible(1, 0);
-        name.input.richText = false;
-        b.AddLabel("Phone number").AddInput("Digits only", digits);
-        var number = b.Last.SetFlexible(1, 0);
-        CustomUIElement order = null;
-        if (supplier)
+        bool editing = ModEntry.EditContacts.Value;
+        var b = Page(!editing ? Contacts.Label(contact) : adding ? "Add contact" : "Edit contact");
+        CustomUIElement name = null, number = null, order = null;
+        if (editing)
+        {
+            b.AddLabel("Name").AddInput(adding ? "Contact name" : Contacts.Label(contact), contact.Name);
+            name = b.Last.SetFlexible(1, 0);
+            name.input.richText = false;
+            b.AddLabel("Phone number").AddInput("Digits only", digits);
+            number = b.Last.SetFlexible(1, 0);
+        }
+        if (ModEntry.AutoOrders.Value && Orders.IsSupplier(original, client))
         {
             b.AddLabel("Auto-order").AddDropdown(new[] { "Off", "Small batch", "Large batch" }, (int)contact.Order);
             order = b.Last.SetFlexible(1, 0);
-            number.OnInputChanged(value => order.SetInteractable(value.Trim() == digits));
+            number?.OnInputChanged(value => order.SetInteractable(value.Trim() == digits));
             b.AddLabel(client.phoneState == State.Introduction
                 ? "Call once for a free sample. Orders start after cooldown."
                 : "Orders repeat overnight when the selected batch is available.");
@@ -160,7 +196,7 @@ internal static class PhoneSettings
         b.AddWarning("");
         var feedback = b.Last.SetVisible(false);
         b.AddFlexibleSpace().BeginRow(8, TextAnchor.MiddleRight);
-        if (!adding)
+        if (editing && !adding)
         {
             b.AddButton("Remove", () =>
             {
@@ -174,7 +210,7 @@ internal static class PhoneSettings
         b.AddButton("Save", () =>
         {
             var batch = order == null ? Batch.Off : (Batch)order.GetIndex();
-            string error = Contacts.Edit(original, number.GetString(), name.GetString(), batch);
+            string error = Contacts.Edit(original, number?.GetString() ?? digits, name?.GetString() ?? contact.Name, batch);
             if (error != null) feedback.SetText(error).SetVisible(true);
             else Refresh();
         });
@@ -194,7 +230,7 @@ internal static class PhoneSettings
     [HarmonyPostfix, HarmonyPatch(typeof(StorePhoneClient), nameof(StorePhoneClient.UseService))]
     private static void RefreshCooldown()
     {
-        if (ModEntry.Enabled && PhoneUIManager.Instance != null && PhoneUIManager.Instance.phonePanel.activeInHierarchy)
+        if (ModEntry.ChangesBook && PhoneUIManager.Instance != null && PhoneUIManager.Instance.phonePanel.activeInHierarchy)
             RefreshBook();
     }
 

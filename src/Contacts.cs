@@ -41,7 +41,9 @@ internal static class Contacts
     [HarmonyPostfix, HarmonyPatch(typeof(StorePhoneClient), nameof(StorePhoneClient.ShownInPhoneBook))]
     private static void IncludeUndialed(StorePhoneClient __instance, ref bool __result)
     {
-        if (!ModEntry.Enabled || (!__result && !Unlocked(__instance))) return;
+        if (!ModEntry.ChangesBook) return;
+        if (ModEntry.EarlyDial.Value && Unlocked(__instance)) __result = true;
+        if (!__result || !ModEntry.EditContacts.Value) return;
         foreach (var pair in PlayerStore.Instance.PhoneClientDict)
             if (ReferenceEquals(pair.Value, __instance))
             {
@@ -54,7 +56,7 @@ internal static class Contacts
     [HarmonyPrefix, HarmonyPatch(typeof(StorePhoneClient), nameof(StorePhoneClient.GetLocalizedDisplayName))]
     private static bool UseLiteralName(StorePhoneClient __instance, ref string __result)
     {
-        if (!ModEntry.Enabled || !string.IsNullOrEmpty(__instance.locID)) return true;
+        if (!ModEntry.ChangesBook || !string.IsNullOrEmpty(__instance.locID)) return true;
         __result = __instance.displayName ?? "";
         return false;
     }
@@ -62,7 +64,7 @@ internal static class Contacts
     // Keep aliases local to the book. Dialogue and the game's client registry keep their names.
     internal static string Label(Contact contact)
     {
-        if (!string.IsNullOrEmpty(contact.Name)) return contact.Name;
+        if (ModEntry.EditContacts.Value && !string.IsNullOrEmpty(contact.Name)) return contact.Name;
         var client = StorePhoneClient.GetPhoneClientByNumber(contact.Number);
         string name = Unlocked(client) ? client.GetLocalizedDisplayName() : null;
         return string.IsNullOrWhiteSpace(name) ? contact.Number.ToString() : name;
@@ -76,6 +78,8 @@ internal static class Contacts
             return "That number is already in Quick Dial. Edit its existing entry.";
         if (number != original || !Orders.IsSupplier(number, StorePhoneClient.GetPhoneClientByNumber(number)))
             order = Batch.Off;
+        else if (!ModEntry.AutoOrders.Value)
+            order = Read(original).Order;
         Save(original, number, name, order);
         return null;
     }
@@ -116,11 +120,13 @@ internal static class Contacts
         foreach (var pair in PlayerStore.Instance.PhoneClientDict)
         {
             if (!Unlocked(pair.Value)) continue;
+            if (!ModEntry.EditContacts.Value && !Orders.IsSupplier(pair.Key, pair.Value)) continue;
             var contact = Read(pair.Key);
             if (contact.Hidden) continue;
             included.Add(pair.Key);
             yield return contact;
         }
+        if (!ModEntry.EditContacts.Value) yield break;
         foreach (var contact in Saved())
             if (included.Add(contact.Number)) yield return contact;
     }

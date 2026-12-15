@@ -6,5 +6,5 @@
     "previewfile"     "<absolute-preview-file>"
     "visibility"      "0"
     "title"           "Better Phonebook / 电话簿优化"
-    "changenote"      "1.0.2 - First release with instant Quick Dial, faster calls, editable contacts and optional supplier auto-orders. 首次发布，支持自动收录号码、快速通话、编辑联系人和可选的自动订货。"
+    "changenote"      "1.0.3 - Added separate switches for first-call Quick Dial, faster calls, contact editing and auto-orders. 新增独立开关，可分别控制首次通话前的快捷拨号、快速通话、联系人编辑和自动订货。"
 }

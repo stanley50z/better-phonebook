@@ -20,10 +20,17 @@
 
 ![The supplier menu offers Off, Small batch or Large batch.](03-auto-order.png)
 
+## Settings / 功能设置
+
+In the Mods menu, select Better Phonebook and click the gear. Switch first-call Quick Dial, faster calls, contact editing and auto-orders on or off independently. Click Apply to save your choices across all saves. Turning off auto-orders pauses repeats and keeps your batch choices.\
+在模组菜单中选中 Better Phonebook，点击齿轮，即可分别开关首次通话前的快捷拨号、快速通话、联系人编辑和自动订货。点击「应用」后，设置对所有存档生效。关闭自动订货会暂停订货，保留各供应商的批量选择。
+
+![Better Phonebook settings for Quick Dial, faster calls, contact editing and auto-orders.](04-phonebook-settings.png)
+
 ## Compatibility and saves / 兼容性与存档
 
-Auto-order is off by default. It works with the four original suppliers. Removing a shortcut or changing its number cancels repeat orders.\
-自动订货默认关闭，仅支持四位原版供应商。移除联系人或更改号码后，该联系人的自动订货也会取消。
+Each supplier starts with auto-orders off. Repeat orders work with the four original suppliers. Removing a shortcut or changing its number cancels repeat orders.\
+每位供应商的自动订货默认关闭。仅支持四位原版供应商。移除联系人或更改号码后，该联系人的自动订货也会取消。
 
 Quick Dial also shows unlocked contacts that other mods register with the game. A custom number needs a game or mod service to answer it.\
 其他模组在游戏电话簿中注册的联系人解锁后也会自动显示。手动添加的号码需要游戏或其他模组提供接听服务。
@@ -41,13 +48,13 @@ Tested on Probably Stolen 1.0.1.5. No dependencies or extra permissions. The edi
 <details>
 <summary>Author notes</summary>
 
-The [Workshop description](description.bbcode) contains the player text in [Steam BBCode](https://steamcommunity.com/comment/Recommendation/formattinghelp). The numbered images above are the gallery order. The cover is a separate 1280 × 720 PNG. Screenshots come from duplicate saves on the Simplified Chinese interface. The first panel shows the same Day 44 run before and after the pharmacy introduction. The editor shows the three batch choices with auto-order off.
+The [Workshop description](description.bbcode) contains the player text in [Steam BBCode](https://steamcommunity.com/comment/Recommendation/formattinghelp). The numbered images above are the gallery order. The cover is a separate 1280 × 720 PNG. The first three screenshots come from duplicate saves on the Simplified Chinese interface. The first panel shows the same Day 44 run before and after the pharmacy introduction. The editor shows the three batch choices with auto-order off. The fourth screenshot shows the in-game Mods menu on version 1.0.3.
 
 Suggested tags, if available, are Mod, Quality of Life, Gameplay and Automation.
 
 ### Change note
 
-1.0.2 - First release with instant Quick Dial, faster calls, editable contacts and optional supplier auto-orders. 首次发布，支持自动收录号码、快速通话、编辑联系人和可选的自动订货。
+1.0.3 - Added separate switches for first-call Quick Dial, faster calls, contact editing and auto-orders. 新增独立开关，可分别控制首次通话前的快捷拨号、快速通话、联系人编辑和自动订货。
 
 ### Upload files
 

@@ -67,6 +67,7 @@ internal static class Orders
     // The late sleep hook runs after cooldowns tick and before the morning report is built.
     internal static void Overnight()
     {
+        if (!ModEntry.AutoOrders.Value) return;
         foreach (var contact in Contacts.Saved())
         {
             if (contact.Order == Batch.Off) continue;

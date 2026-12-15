@@ -10,6 +10,19 @@ Phone text appears immediately. The game still handles choices, story actions, f
 
 Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3856703445) or download the [latest release](https://github.com/stanley50z/better-phonebook/releases/latest). For a manual install, extract the ZIP into the game's `Mods` folder. Check that `Mods/BetterPhonebook/` contains `manifest.xml` and `BetterPhonebook.dll`. Enable **Better Phonebook** in the Mods menu and restart the game. Tested on 1.0.1.5.
 
+## Feature switches
+
+Open **Mods → Better Phonebook → gear → Features** and press **Apply** after choosing your switches. All four start on and apply across saves. The game stores them in `ModConfigs/better_phonebook.json` under the diagnostics folder below.
+
+| Switch | When off |
+| --- | --- |
+| Quick Dial before the first call | The game decides when unlocked contacts appear on Quick Dial. You can still add custom numbers. |
+| Speed up calls | Calls use the game's normal ringing, pickup and text timing. |
+| Edit contacts | Quick Dial ignores saved edits until you turn editing back on. The phone gear still lets you manage enabled auto-orders. |
+| Allow auto-orders | Repeat orders pause. Saved batch choices return when you turn this back on. Deliveries already booked still arrive. |
+
+The phone gear disappears when both editing and auto-orders are off. Turning on **Allow auto-orders** alone places no orders on a new save. Each supplier starts at **Off**.
+
 ## Contact edits and repeat orders
 
 Click the small gear beside the phone's close button. The game opens a separate window. Regular Quick Dial clicks still call the selected contact.
