@@ -1,6 +1,6 @@
 # Better Phonebook
 
-Better Phonebook adds unlocked suppliers and Joe Wild's assistant to Quick Dial in [Probably Stolen](https://store.steampowered.com/app/4348910/). It also shows unlocked contacts registered by other mods. You can make the first call without opening the business card or typing the number.
+Better Phonebook adds unlocked suppliers, Odin Haraldsson and Joe Wild's assistant to Quick Dial in [Probably Stolen](https://store.steampowered.com/app/4348910/). It also shows unlocked contacts registered by other mods. You can make the first call without opening the business card or typing the number.
 
 ![Quick Dial before and after unlocking a supplier](docs/workshop/01-quick-dial.png)
 
@@ -8,7 +8,7 @@ Phone text appears immediately. The game still handles choices, story actions, f
 
 ## Install
 
-Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3856703445) or download the [latest release](https://github.com/stanley50z/better-phonebook/releases/latest). For a manual install, extract the ZIP into the game's `Mods` folder. Check that `Mods/BetterPhonebook/` contains `manifest.xml` and `BetterPhonebook.dll`. Enable **Better Phonebook** in the Mods menu and restart the game. Tested on 1.0.1.5.
+Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3856703445) or download the [latest release](https://github.com/stanley50z/better-phonebook/releases/latest). For a manual install, extract the ZIP into the game's `Mods` folder. Check that `Mods/BetterPhonebook/` contains `manifest.xml` and `BetterPhonebook.dll`. Enable **Better Phonebook** in the Mods menu and restart the game. Automated checks use game version 1.0.1.6.
 
 ## Feature switches
 
@@ -19,9 +19,9 @@ Open **Mods → Better Phonebook → gear → Features** and press **Apply** aft
 | Quick Dial before the first call | The game decides when unlocked contacts appear on Quick Dial. You can still add custom numbers. |
 | Speed up calls | Calls use the game's normal ringing, pickup and text timing. |
 | Edit contacts | Quick Dial ignores saved edits until you turn editing back on. The phone gear still lets you manage enabled auto-orders. |
-| Allow auto-orders | Repeat orders pause. Saved batch choices return when you turn this back on. Deliveries already booked still arrive. |
+| Allow auto-orders | Supplier orders and Odin's auto-calls pause. Turning this back on resumes saved schedules. Booked deliveries and visits still happen. |
 
-The phone gear disappears when both editing and auto-orders are off. Turning on **Allow auto-orders** alone places no orders on a new save. Each supplier starts at **Off**.
+The phone gear disappears when both editing and auto-orders are off. All contacts start with repeats off.
 
 ## Contact edits and repeat orders
 
@@ -29,13 +29,14 @@ Click the small gear beside the phone's close button. The game opens a separate 
 
 - Choose **Add contact** for a custom number, or select an entry to edit its name and number. Clear a nickname to use the original name again.
 - Choose **Remove** to take a number off Quick Dial and cancel its repeats. The gear window lists removed game contacts under **Restore** while they're unlocked. To bring back a custom number, add it again.
-- Select a supplier and choose **Small batch** or **Large batch** under **Auto-order**, then save. Each supplier starts at **Off**. The gear window shows your active orders. Switch back to **Off** to cancel future repeats. Changing the number also cancels the old schedule.
+- Select Red Imp, Ashish, Caulson or Dale. Under **Auto-order**, choose an unlocked batch size and save. Call once for the free sample before repeats start.
+- Select **Odin Haraldsson** (51189), turn on **Auto-call** and save. The mod invites him overnight whenever he's available. He visits two days later. His five-day cooldown, crackdowns and blacklist still apply.
 
-Each run stores its own names, numbers, hidden shortcuts and batch preferences in the game's mod data under `better_phonebook`. Changing a shortcut doesn't change where the original number connects. A custom number needs a game or mod handler to answer it.
+Each run stores its own names, numbers, hidden shortcuts and schedules in the game's mod data under `better_phonebook`. Changing a number cancels its schedule. A custom number needs a game or mod handler to answer it.
 
-For a new supplier, use Quick Dial once to receive the free sample. After the introduction, the mod checks the cooldown each night. If the supplier is ready and will answer, the mod triggers the chosen order in the supplier's own dialogue. The morning report shows the result. A blocked call or unavailable batch waits for the next night. The four supported suppliers are Red Imp, Ashish, Caulson and Dale. You still trade with the courier on arrival.
+Auto-order shows **Off** and **Small batch** until your purchases from that supplier unlock **Large batch**. Unlocking it leaves your selection alone. The mod orders only the size you choose. If an older save has a locked large order, it resets to **Off** on load. The morning report shows the order or visit. Blocked calls retry on a later night.
 
-Disabling the mod stops future repeat orders. Previously queued deliveries remain in the game. The game keeps per-run settings for later use.
+Disabling the mod stops future calls. Previously booked deliveries and visits remain in the game. The game keeps per-run settings for later use.
 
 ## Build and check
 

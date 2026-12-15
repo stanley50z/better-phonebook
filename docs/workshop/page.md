@@ -15,31 +15,31 @@
 
 ![The gear beside the close button opens the list of names and numbers.](02-contacts.png)
 
-**Optional auto-orders.** After the first call, choose Small batch or Large batch for each supplier. The mod reorders overnight when the cooldown ends and the chosen batch is available. Check the morning report for the result. You still pay the courier as usual.\
-**自动订货。**首次通话后，可为每位供应商选择小批（Small batch）或大批（Large batch）。冷却结束且可订购所选批量时，模组会在夜间自动下单。次日晨报会显示结果，送货上门后仍需照常付款。
+**Optional auto-orders.** Auto-order shows Off and Small batch until your purchases unlock Large batch for that supplier. The mod only orders the size you choose. Older saves with locked large orders reset those orders to Off. You still pay the courier. Turn on Auto-call for Odin to invite him whenever he's available.\
+**自动订货。**自动订货起初只显示关闭（Off）和小批（Small batch）。向该供应商购买的金额达到解锁条件后，才会显示大批（Large batch）。模组只按你选择的批量订货。旧存档中尚未解锁的大批订货会重置为关闭。送货时仍需照常付款。为奥丁开启自动拨号（Auto-call）后，他有空时模组会自动邀请他来店。
 
-![The supplier menu offers Off, Small batch or Large batch.](03-auto-order.png)
+![The supplier menu after unlocking Large batch.](03-auto-order.png)
 
 ## Settings / 功能设置
 
-In the Mods menu, select Better Phonebook and click the gear. Switch first-call Quick Dial, faster calls, contact editing and auto-orders on or off independently. Click Apply to save your choices across all saves. Turning off auto-orders pauses repeats and keeps your batch choices.\
-在模组菜单中选中 Better Phonebook，点击齿轮，即可分别开关首次通话前的快捷拨号、快速通话、联系人编辑和自动订货。点击「应用」后，设置对所有存档生效。关闭自动订货会暂停订货，保留各供应商的批量选择。
+In the Mods menu, select Better Phonebook and click the gear. Switch first-call Quick Dial, faster calls, contact editing and auto-orders on or off independently. Click Apply to save your choices across all saves. Turning off auto-orders pauses supplier orders and Odin's invitations without losing your settings.\
+在模组菜单中选中 Better Phonebook，点击齿轮，即可分别开关首次通话前的快捷拨号、快速通话、联系人编辑和自动订货。点击「应用」后，设置对所有存档生效。关闭自动订货会暂停订货和邀请奥丁，并保留原有设置。
 
 ![Better Phonebook settings for Quick Dial, faster calls, contact editing and auto-orders.](04-phonebook-settings.png)
 
 ## Compatibility and saves / 兼容性与存档
 
-Each supplier starts with auto-orders off. Repeat orders work with the four original suppliers. Removing a shortcut or changing its number cancels repeat orders.\
-每位供应商的自动订货默认关闭。仅支持四位原版供应商。移除联系人或更改号码后，该联系人的自动订货也会取消。
+The four original suppliers and Odin start with automatic calls off. Removing a shortcut or changing its number cancels future calls.\
+四位原版供应商的自动订货和奥丁的自动拨号默认关闭。移除联系人或更改号码后，模组会停止自动拨打该号码。
 
 Quick Dial also shows unlocked contacts that other mods register with the game. A custom number needs a game or mod service to answer it.\
 其他模组在游戏电话簿中注册的联系人解锁后也会自动显示。手动添加的号码需要游戏或其他模组提供接听服务。
 
-Each save keeps its own shortcuts and order settings. Disabling the mod stops future orders. Deliveries already booked still arrive.\
-每个存档单独保存联系人和订货设置。停用模组后会停止自动下单，已预约的送货仍会到达。
+Each save keeps its own shortcuts and schedules. Disabling the mod stops future calls. Booked deliveries and visits still happen.\
+每个存档单独保存联系人和自动拨号设置。停用模组后会停止自动拨号，已预约的送货和来访不受影响。
 
-Tested on Probably Stolen 1.0.1.5. No dependencies or extra permissions. The editor controls and auto-order reports are in English. Original contact names follow the game's language.\
-已在《深空当铺》1.0.1.5 测试，无需前置模组或额外权限。编辑界面和自动订货报告使用英文，原版联系人姓名跟随游戏语言。
+Automated checks passed on Probably Stolen 1.0.1.6. No dependencies or extra permissions. The editor controls and auto-order reports are in English. Original contact names follow the game's language.\
+已通过《深空当铺》1.0.1.6 自动化测试，无需前置模组或额外权限。编辑界面和自动订货报告使用英文，原版联系人姓名跟随游戏语言。
 
 [Source code on GitHub / 源代码 (MIT)](https://github.com/stanley50z/better-phonebook)
 
@@ -54,7 +54,7 @@ Suggested tags, if available, are Mod, Quality of Life, Gameplay and Automation.
 
 ### Change note
 
-1.0.3 - Added separate switches for first-call Quick Dial, faster calls, contact editing and auto-orders. 新增独立开关，可分别控制首次通话前的快捷拨号、快速通话、联系人编辑和自动订货。
+1.0.4 - Added Auto-call for Odin. Auto-order shows Large batch only after it unlocks. 新增奥丁自动拨号。自动订货仅在解锁大批后显示该选项。
 
 ### Upload files
 

@@ -6,17 +6,17 @@ using State = StorePhoneClient.PhoneState;
 
 namespace BetterPhonebook;
 
-internal enum Batch { Off, Small, Large }
+internal enum Repeat { Off, Small, Large, Visit }
 
 // Keep each saved shortcut separate from the game's number-to-dialogue mapping.
 internal readonly struct Contact
 {
     internal readonly long Number;
     internal readonly string Name;
-    internal readonly Batch Order;
+    internal readonly Repeat Order;
     internal readonly bool Hidden;
 
-    internal Contact(long number, string name, Batch order = Batch.Off, bool hidden = false)
+    internal Contact(long number, string name, Repeat order = Repeat.Off, bool hidden = false)
     {
         Number = number;
         Name = name;
@@ -71,33 +71,35 @@ internal static class Contacts
     }
 
     // Reject collisions before retiring the old shortcut or changing another supplier's schedule.
-    internal static string Edit(long original, string digits, string name, Batch order)
+    internal static string Edit(long original, string digits, string name, Repeat order)
     {
         if (!Parse(digits, out long number)) return "Enter a positive phone number using digits only.";
         if (number != original && Visible().Any(c => c.Number == number))
             return "That number is already in Quick Dial. Edit its existing entry.";
-        if (number != original || !Orders.IsSupplier(number, StorePhoneClient.GetPhoneClientByNumber(number)))
-            order = Batch.Off;
+        if (number != original)
+            order = Repeat.Off;
         else if (!ModEntry.AutoOrders.Value)
             order = Read(original).Order;
+        else if (!Orders.Supports(number, StorePhoneClient.GetPhoneClientByNumber(number), order))
+            order = Repeat.Off;
         Save(original, number, name, order);
         return null;
     }
 
-    // Each key is a number. The first character stores the batch or a removed shortcut.
+    // Keep existing batch codes and store Odin's invitations separately from purchases.
     internal static Contact Read(long number)
     {
         string data = ModHelper.GetModData(Id, number.ToString());
         if (string.IsNullOrEmpty(data)) return new Contact(number, "");
-        var batch = data[0] switch { 'S' => Batch.Small, 'L' => Batch.Large, _ => Batch.Off };
-        return new Contact(number, data.Substring(1), batch, data[0] == '-');
+        var order = data[0] switch { 'S' => Repeat.Small, 'L' => Repeat.Large, 'V' => Repeat.Visit, _ => Repeat.Off };
+        return new Contact(number, data.Substring(1), order, data[0] == '-');
     }
 
     // Re-adding a removed number restores the shortcut without changing its unlock state.
-    internal static void Save(long original, long number, string name, Batch order)
+    internal static void Save(long original, long number, string name, Repeat order)
     {
         if (original != 0 && original != number) Remove(original);
-        string mode = order switch { Batch.Small => "S", Batch.Large => "L", _ => "+" };
+        string mode = order switch { Repeat.Small => "S", Repeat.Large => "L", Repeat.Visit => "V", _ => "+" };
         ModHelper.SetModData(Id, number.ToString(), mode + name.Trim());
     }
 
@@ -113,6 +115,18 @@ internal static class Contacts
             }
     }
 
+    // Older versions let players save a locked batch. Keep the alias and prevent a hidden order at unlock.
+    internal static void ClearLockedOrders()
+    {
+        foreach (var contact in Saved())
+        {
+            if (contact.Order != Repeat.Large) continue;
+            var client = StorePhoneClient.GetPhoneClientByNumber(contact.Number);
+            if (Orders.IsSupplier(contact.Number, client) && !Orders.LargeUnlocked(client))
+                Save(contact.Number, contact.Number, contact.Name, Repeat.Off);
+        }
+    }
+
     // Rebuild from the live registry on open, including numbers registered after a save loaded.
     internal static IEnumerable<Contact> Visible()
     {
@@ -120,7 +134,8 @@ internal static class Contacts
         foreach (var pair in PlayerStore.Instance.PhoneClientDict)
         {
             if (!Unlocked(pair.Value)) continue;
-            if (!ModEntry.EditContacts.Value && !Orders.IsSupplier(pair.Key, pair.Value)) continue;
+            if (!ModEntry.EditContacts.Value && !Orders.IsSupplier(pair.Key, pair.Value) &&
+                !Orders.IsOdin(pair.Key, pair.Value)) continue;
             var contact = Read(pair.Key);
             if (contact.Hidden) continue;
             included.Add(pair.Key);

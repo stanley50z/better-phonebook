@@ -3,8 +3,8 @@
   <ID>better_phonebook</ID>
   <Name>Better Phonebook</Name>
   <Author>stanley50z</Author>
-  <ModVersion>1.0.3</ModVersion>
-  <Description>Quick Dial shows unlocked contacts immediately. Calls skip delays and pause for choices. Use the gear beside the phone's close button to edit shortcuts or repeat supplier orders when ready. Edits and auto-orders save per run. Disabling stops repeats and leaves queued deliveries intact.</Description>
+  <ModVersion>1.0.4</ModVersion>
+  <Description>Quick Dial shows unlocked contacts immediately. Calls skip delays and pause for choices. Use the phone gear to edit shortcuts, repeat supplier orders or invite Odin automatically. Auto-order shows only unlocked batch sizes. Each run saves its own settings. Disabling stops repeats and keeps booked visits and deliveries.</Description>
   <GameVersions><Version>1.0.1</Version></GameVersions>
   <Prerequisites />
   <Assemblies><Assembly>BetterPhonebook.dll</Assembly></Assemblies>

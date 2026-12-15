@@ -142,14 +142,16 @@ internal static class PhoneSettings
             any = true;
             string label = Contacts.Label(contact);
             if (label != contact.Number.ToString()) label += $"   {contact.Number}";
-            if (ModEntry.AutoOrders.Value && contact.Order != Batch.Off) label += $"   (Auto: {contact.Order})";
+            if (ModEntry.AutoOrders.Value && contact.Order != Repeat.Off &&
+                Orders.Supports(contact.Number, StorePhoneClient.GetPhoneClientByNumber(contact.Number), contact.Order))
+                label += contact.Order == Repeat.Visit ? "   (Auto-call)" : $"   (Auto: {contact.Order})";
             b.AddButton(label, () => Editor(contact));
             b.Last.text.richText = false;
             b.Last.SetPreferredSize(-1, 36).SetFlexible(1, 0);
         }
         if (!editing)
         {
-            if (!any) b.AddLabel("No suppliers available. Unlock a supplier or restore a removed contact.");
+            if (!any) b.AddLabel("Unlock a supplier or Odin, or restore a removed contact.");
             b.End().Show();
             return;
         }
@@ -159,13 +161,18 @@ internal static class PhoneSettings
             var removed = new Contact(pair.Key, "");
             b.AddButton("Restore " + Contacts.Label(removed), () =>
             {
-                Contacts.Save(0, removed.Number, "", Batch.Off);
+                Contacts.Save(0, removed.Number, "", Repeat.Off);
                 Refresh();
             });
             b.Last.SetFlexible(1, 0);
         }
         b.End().Show();
     }
+
+    // Keep the option indices aligned with Repeat.Off, Small and Large.
+    internal static string[] BatchOptions(StorePhoneClient client) => Orders.LargeUnlocked(client)
+        ? new[] { "Off", "Small batch", "Large batch" }
+        : new[] { "Off", "Small batch" };
 
     private static void Editor(Contact contact)
     {
@@ -175,7 +182,8 @@ internal static class PhoneSettings
         var client = StorePhoneClient.GetPhoneClientByNumber(original);
         bool editing = ModEntry.EditContacts.Value;
         var b = Page(!editing ? Contacts.Label(contact) : adding ? "Add contact" : "Edit contact");
-        CustomUIElement name = null, number = null, order = null;
+        CustomUIElement name = null, number = null;
+        var selected = contact.Order;
         if (editing)
         {
             b.AddLabel("Name").AddInput(adding ? "Contact name" : Contacts.Label(contact), contact.Name);
@@ -184,14 +192,22 @@ internal static class PhoneSettings
             b.AddLabel("Phone number").AddInput("Digits only", digits);
             number = b.Last.SetFlexible(1, 0);
         }
-        if (ModEntry.AutoOrders.Value && Orders.IsSupplier(original, client))
+        if (ModEntry.AutoOrders.Value && Orders.IsOdin(original, client))
         {
-            b.AddLabel("Auto-order").AddDropdown(new[] { "Off", "Small batch", "Large batch" }, (int)contact.Order);
-            order = b.Last.SetFlexible(1, 0);
-            number?.OnInputChanged(value => order.SetInteractable(value.Trim() == digits));
-            b.AddLabel(client.phoneState == State.Introduction
-                ? "Call once for a free sample. Orders start after cooldown."
-                : "Orders repeat overnight when the selected batch is available.");
+            b.AddToggle("Auto-call", selected == Repeat.Visit, on => selected = on ? Repeat.Visit : Repeat.Off);
+            var toggle = b.Last.SetFlexible(1, 0);
+            number?.OnInputChanged(value => toggle.SetInteractable(value.Trim() == digits));
+            b.AddLabel("Invite Odin when he's available.");
+        }
+        else if (ModEntry.AutoOrders.Value && Orders.IsSupplier(original, client))
+        {
+            var options = BatchOptions(client);
+            if ((int)selected >= options.Length) selected = Repeat.Off;
+            b.AddLabel("Auto-order").AddDropdown(options, (int)selected, index => selected = (Repeat)index);
+            var dropdown = b.Last.SetFlexible(1, 0);
+            number?.OnInputChanged(value => dropdown.SetInteractable(value.Trim() == digits));
+            if (client.phoneState == State.Introduction)
+                b.AddLabel("Call once for a free sample. Orders start after cooldown.");
         }
         b.AddWarning("");
         var feedback = b.Last.SetVisible(false);
@@ -209,8 +225,7 @@ internal static class PhoneSettings
         b.Last.SetFixedWidth(110);
         b.AddButton("Save", () =>
         {
-            var batch = order == null ? Batch.Off : (Batch)order.GetIndex();
-            string error = Contacts.Edit(original, number?.GetString() ?? digits, name?.GetString() ?? contact.Name, batch);
+            string error = Contacts.Edit(original, number?.GetString() ?? digits, name?.GetString() ?? contact.Name, selected);
             if (error != null) feedback.SetText(error).SetVisible(true);
             else Refresh();
         });

@@ -24,13 +24,14 @@ public sealed class ModEntry : IMod
         EditContacts = config.Define("edit_contacts", true, "Features", () => "Edit contacts",
             () => "Add, rename or hide shortcuts. Turning this off sets your edits aside until you turn it back on.");
         AutoOrders = config.Define("auto_orders", true, "Features", () => "Allow auto-orders",
-            () => "Choose a batch per supplier on the phone. Turning this off pauses repeat orders and keeps your choices.");
+            () => "Repeat supplier orders and invite Odin by phone. Turning this off pauses both and keeps your choices.");
     }
 
     public void OnEnable()
     {
         Enabled = true;
         ModHook.OnModConfigApplied += PhoneSettings.Applied;
+        ModHook.OnGameLoadedLate += Contacts.ClearLockedOrders;
         ModHook.OnGoingSleepLate += Orders.Overnight;
         Log.Log($"Enabled on {ModHelper.GetGameVersion()}");
     }
@@ -39,6 +40,7 @@ public sealed class ModEntry : IMod
     {
         Enabled = false;
         ModHook.OnModConfigApplied -= PhoneSettings.Applied;
+        ModHook.OnGameLoadedLate -= Contacts.ClearLockedOrders;
         ModHook.OnGoingSleepLate -= Orders.Overnight;
         PhoneSettings.Detach();
         Log.Log("Disabled");

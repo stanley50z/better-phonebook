@@ -6,5 +6,5 @@
     "previewfile"     "<absolute-preview-file>"
     "visibility"      "0"
     "title"           "Better Phonebook / 电话簿优化"
-    "changenote"      "1.0.3 - Added separate switches for first-call Quick Dial, faster calls, contact editing and auto-orders. 新增独立开关，可分别控制首次通话前的快捷拨号、快速通话、联系人编辑和自动订货。"
+    "changenote"      "1.0.4 - Added Auto-call for Odin. Auto-order shows Large batch only after it unlocks. 新增奥丁自动拨号。自动订货仅在解锁大批后显示该选项。"
 }

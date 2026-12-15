@@ -3,9 +3,12 @@ using State = StorePhoneClient.PhoneState;
 
 namespace BetterPhonebook;
 
-// Only the supplier's own order action should set the stock, cooldown and delivery date.
+// Let each contact's own dialogue set stock, cooldowns and arrival dates.
 internal static class Orders
 {
+    internal static bool IsOdin(long number, StorePhoneClient client) =>
+        number == StorePhoneClient.REV_MERCHANT_NUMBER && client?.dialogFuncId == "RevMerchant";
+
     internal static bool IsSupplier(long number, StorePhoneClient client) =>
         client?.phoneClientType == StorePhoneClient.PhoneClientType.Supplier &&
         (number, client.dialogFuncId) is
@@ -14,9 +17,28 @@ internal static class Orders
             (StorePhoneClient.MINING_NUMBER, "Mining") or
             (StorePhoneClient.PHARMA_NUMBER, "Pharma");
 
-    // Match by the current language's order text. A mod may reorder choices or add its own.
-    private static string OrderText(long number, Batch order)
+    // Match PhoneDialogList's spending checks even during cooldown, when the call has no menu.
+    internal static bool LargeUnlocked(StorePhoneClient client) => client?.dialogFuncId switch
     {
+        "Mining" => client.amountSpent >= 350,
+        "RedImp" or "Chem" => client.amountSpent >= 400,
+        "Pharma" => client.amountSpent >= 500,
+        _ => false
+    };
+
+    // Validate both edited and saved schedules against the current phone registry.
+    internal static bool Supports(long number, StorePhoneClient client, Repeat order) => order switch
+    {
+        Repeat.Visit => IsOdin(number, client),
+        Repeat.Small => IsSupplier(number, client),
+        Repeat.Large => IsSupplier(number, client) && LargeUnlocked(client),
+        _ => false
+    };
+
+    // Match by the current language's order text. A mod may reorder choices or add its own.
+    private static string OrderText(long number, Repeat order)
+    {
+        if (order == Repeat.Visit) return LocHelper.GetLocalizedDialoguePhone("odin_yes");
         var (key, small, large) = number switch
         {
             StorePhoneClient.MINING_NUMBER => ("mining", 6, 12),
@@ -24,7 +46,7 @@ internal static class Orders
             StorePhoneClient.CHEM_NUMBER => ("chem", 8, 16),
             _ => ("red_imp", 8, 16)
         };
-        return order == Batch.Large
+        return order == Repeat.Large
             ? LocHelper.GetLocalizedDialoguePhone(key + "_order2", large, 2)
             : LocHelper.GetLocalizedDialoguePhone(key + "_order1", small, 1);
     }
@@ -51,12 +73,10 @@ internal static class Orders
         return null;
     }
 
-    // Recheck availability at the time of the order, including reputation and shop visits.
-    internal static bool Place(Contact contact)
+    // Only execute the saved choice when the current call offers it.
+    private static bool Place(Contact contact, StorePhoneClient client)
     {
-        var client = StorePhoneClient.GetPhoneClientByNumber(contact.Number);
-        if (contact.Order == Batch.Off || !IsSupplier(contact.Number, client) ||
-            client.phoneState != State.Regular || !PhoneUIManager.WillAnswerCall(contact.Number)) return false;
+        if (!PhoneUIManager.WillAnswerCall(contact.Number)) return false;
         var action = FindOrder(client.GetCallDialog(), OrderText(contact.Number, contact.Order));
         if (action == null) return false;
         action();
@@ -70,14 +90,16 @@ internal static class Orders
         if (!ModEntry.AutoOrders.Value) return;
         foreach (var contact in Contacts.Saved())
         {
-            if (contact.Order == Batch.Off) continue;
+            if (contact.Order == Repeat.Off) continue;
             try
             {
                 var client = StorePhoneClient.GetPhoneClientByNumber(contact.Number);
-                if (client?.phoneState != State.Regular) continue;
-                bool placed = Place(contact);
-                string result = placed ? "Auto-ordered" : "Could not auto-order";
-                PlayerStore.Instance.AddNightLog($"{result} ({contact.Order}): {client.displayName}",
+                if (client?.phoneState != State.Regular || !Supports(contact.Number, client, contact.Order)) continue;
+                bool placed = Place(contact, client);
+                string result = contact.Order == Repeat.Visit
+                    ? (placed ? "Visit booked" : "Could not book visit")
+                    : (placed ? "Auto-ordered" : "Could not auto-order") + $" ({contact.Order})";
+                PlayerStore.Instance.AddNightLog($"{result}: {client.displayName}",
                     placed ? "5c6f46" : "a04d33");
             }
             catch (Exception error)
