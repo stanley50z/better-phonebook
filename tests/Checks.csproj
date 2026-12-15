@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>BetterPhonebook.Tests</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Managed>$(PROBABLY_STOLEN_DIR)/Probably Stolen_Data/Managed</Managed>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" Version="2.4.2" />
+    <Reference Include="Assembly-CSharp;UnityEngine.CoreModule;UnityEngine;UnityEngine.UI;Unity.TextMeshPro">
+      <HintPath>$(Managed)/%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BetterPhonebook">
+      <HintPath>../bin/Release/netstandard2.1/BetterPhonebook.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

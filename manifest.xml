@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>better_phonebook</ID>
+  <Name>Better Phonebook</Name>
+  <Author>stanley50z</Author>
+  <ModVersion>1.0.2</ModVersion>
+  <Description>Quick Dial shows unlocked contacts immediately. Calls skip delays and pause for choices. Use the gear beside the phone's close button to edit shortcuts or repeat supplier orders when ready. Edits and auto-orders save per run. Disabling stops repeats and leaves queued deliveries intact.</Description>
+  <GameVersions><Version>1.0.1</Version></GameVersions>
+  <Prerequisites />
+  <Assemblies><Assembly>BetterPhonebook.dll</Assembly></Assemblies>
+  <Capabilities />
+</Manifest>
