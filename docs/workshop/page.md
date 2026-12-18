@@ -43,6 +43,15 @@ Automated checks passed on Probably Stolen 1.0.1.6. No dependencies or extra per
 
 [Source code on GitHub / 源代码 (MIT)](https://github.com/stanley50z/better-phonebook)
 
+## My other mods / 我的其他模组
+
+- [Cross-Tab Hoppers / 跨页料斗](https://steamcommunity.com/sharedfiles/filedetails/?id=3854637658)\
+  Move items across all tabs in a container. / 让料斗跨页取放物品。
+- [Better Junker QoL / 废料客工具优化](https://steamcommunity.com/sharedfiles/filedetails/?id=3856495532)\
+  Pack materials automatically and unload full packs at 20. / 自动打包材料，满 20 自动移出。
+- [Drag Batteries from Chargers / 直接从充能器拖出电池](https://steamcommunity.com/sharedfiles/filedetails/?id=3858062919)\
+  Take one battery without opening the charger. / 无需打开充能器就能取出一节电池。
+
 ---
 
 <details>
