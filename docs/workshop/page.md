@@ -58,7 +58,7 @@ Suggested tags, if available, are Mod, Quality of Life, Gameplay and Automation.
 
 ### Upload files
 
-The [item template](item.vdf) updates [Better Phonebook on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3856703445) with item ID `3856703445` and [public visibility](https://partner.steamgames.com/doc/api/ISteamRemoteStorage#ERemoteStoragePublishedFileVisibility) of `0`. Use a working copy with absolute paths to the staged content directory and the cover. Update the change note for each version. See the [upload guide](https://partner.steamgames.com/doc/features/workshop/implementation) for the item fields.
+From the mods library root, use `python tools/workshop.py 3856703445` for [Better Phonebook on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3856703445). Pass the staged folder to `--content` and the release summary to `--note`. Omit `--visibility` to keep the item public. Review the preview before adding `--submit`.
 
 Stage only `BetterPhonebook.dll` and [manifest.xml](../../manifest.xml). Keep the cover and gallery separate. Use the BBCode file for the listing.
 
