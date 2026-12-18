@@ -15,8 +15,8 @@
 
 ![The gear beside the close button opens the list of names and numbers.](02-contacts.png)
 
-**Optional auto-orders.** Auto-order shows Off and Small batch until your purchases unlock Large batch for that supplier. The mod only orders the size you choose. Older saves with locked large orders reset those orders to Off. You still pay the courier. Turn on Auto-call for Odin to invite him whenever he's available.\
-**自动订货。**自动订货起初只显示关闭（Off）和小批（Small batch）。向该供应商购买的金额达到解锁条件后，才会显示大批（Large batch）。模组只按你选择的批量订货。旧存档中尚未解锁的大批订货会重置为关闭。送货时仍需照常付款。为奥丁开启自动拨号（Auto-call）后，他有空时模组会自动邀请他来店。
+**Optional auto-orders.** Check Auto next to a supplier in the phone gear menu. After the free sample, Auto orders the biggest unlocked batch whenever the cooldown ends. It switches to Large as soon as you unlock it. To keep a fixed size, click the supplier and choose Small batch or Large batch. Existing fixed orders stay as saved. You still pay the courier. Check Auto next to Odin to invite him when he's available.\
+**自动订货。**点击电话旁的齿轮，在供应商名字右侧勾选 Auto。首次通话领取免费样品后，每次冷却结束，模组都会自动订购已解锁的最大批量。解锁大批后会自动改订大批。想固定批量，可点击供应商选择小批（Small batch）或大批（Large batch）。原有的固定批量设置保持不变，送货时仍需照常付款。勾选奥丁旁的 Auto 即可在他有空时自动邀请他来店。
 
 ![The supplier menu after unlocking Large batch.](03-auto-order.png)
 
@@ -54,7 +54,7 @@ Suggested tags, if available, are Mod, Quality of Life, Gameplay and Automation.
 
 ### Change note
 
-1.0.4 - Added Auto-call for Odin. Auto-order shows Large batch only after it unlocks. 新增奥丁自动拨号。自动订货仅在解锁大批后显示该选项。
+1.0.5 - Check Auto in the contact list to order the biggest unlocked batch or invite Odin. 在联系人列表中勾选 Auto，即可自动订购已解锁的最大批量或邀请奥丁。
 
 ### Upload files
 

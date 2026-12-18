@@ -6,7 +6,7 @@ using State = StorePhoneClient.PhoneState;
 
 namespace BetterPhonebook;
 
-internal enum Repeat { Off, Small, Large, Visit }
+internal enum Repeat { Off, Auto, Small, Large, Visit }
 
 // Keep each saved shortcut separate from the game's number-to-dialogue mapping.
 internal readonly struct Contact
@@ -86,12 +86,12 @@ internal static class Contacts
         return null;
     }
 
-    // Keep existing batch codes and store Odin's invitations separately from purchases.
+    // Existing fixed batches keep their codes. Only A follows future unlocks.
     internal static Contact Read(long number)
     {
         string data = ModHelper.GetModData(Id, number.ToString());
         if (string.IsNullOrEmpty(data)) return new Contact(number, "");
-        var order = data[0] switch { 'S' => Repeat.Small, 'L' => Repeat.Large, 'V' => Repeat.Visit, _ => Repeat.Off };
+        var order = data[0] switch { 'A' => Repeat.Auto, 'S' => Repeat.Small, 'L' => Repeat.Large, 'V' => Repeat.Visit, _ => Repeat.Off };
         return new Contact(number, data.Substring(1), order, data[0] == '-');
     }
 
@@ -99,7 +99,7 @@ internal static class Contacts
     internal static void Save(long original, long number, string name, Repeat order)
     {
         if (original != 0 && original != number) Remove(original);
-        string mode = order switch { Repeat.Small => "S", Repeat.Large => "L", Repeat.Visit => "V", _ => "+" };
+        string mode = order switch { Repeat.Auto => "A", Repeat.Small => "S", Repeat.Large => "L", Repeat.Visit => "V", _ => "+" };
         ModHelper.SetModData(Id, number.ToString(), mode + name.Trim());
     }
 

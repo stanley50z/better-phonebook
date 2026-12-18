@@ -10,6 +10,8 @@ namespace BetterPhonebook;
 internal static class PhoneSettings
 {
     private const string WindowId = "better_phonebook.contacts";
+    private const string AutoHelp = "Auto books the biggest unlocked batch for each supplier.";
+    private const float AutoWidth = 42;
     private static RectTransform gear;
     private static CustomUIWindow window;
     internal static bool ShowGear => ModEntry.Enabled && (ModEntry.EditContacts.Value || ModEntry.AutoOrders.Value);
@@ -125,7 +127,43 @@ internal static class PhoneSettings
         return builder;
     }
 
-    // Keep the prefab's text layout. Ellipsis can discard the entire line on short buttons.
+    // Only registered suppliers and Odin have a repeat action in the list.
+    internal static Repeat ListAction(long number)
+    {
+        if (!ModEntry.AutoOrders.Value) return Repeat.Off;
+        var client = StorePhoneClient.GetPhoneClientByNumber(number);
+        if (!Contacts.Unlocked(client)) return Repeat.Off;
+        if (Orders.IsOdin(number, client)) return Repeat.Visit;
+        return Orders.IsSupplier(number, client) ? Repeat.Auto : Repeat.Off;
+    }
+
+    // Keep the list in place while toggling. Opening the editor must read the latest schedule.
+    private static void ContactRow(CustomUIBuilder b, Contact contact, Repeat action, bool showColumn)
+    {
+        long number = contact.Number;
+        string label = Contacts.Label(contact);
+        if (label != number.ToString()) label += $"   {number}";
+        bool fixedBatch = action == Repeat.Auto && contact.Order is Repeat.Small or Repeat.Large;
+        if (showColumn) b.BeginRow(8, TextAnchor.MiddleLeft);
+        b.AddButton(fixedBatch ? $"{label}   ({contact.Order} batch)" : label, () => Editor(Contacts.Read(number)));
+        var button = b.Last.SetPreferredSize(-1, 36).SetFlexible(1, 0);
+        button.text.richText = false;
+        if (!showColumn) return;
+        if (action == Repeat.Off)
+            b.AddSpace(AutoWidth);
+        else
+        {
+            b.AddToggle("", contact.Order == action, on =>
+            {
+                Contacts.Save(number, number, contact.Name, on ? action : Repeat.Off);
+                button.SetText(label);
+            }).WithTooltip(action == Repeat.Visit ? "Invite Odin when he's available." : AutoHelp);
+            b.Last.SetFixedWidth(AutoWidth).SetPreferredSize(-1, 36);
+        }
+        b.End();
+    }
+
+    // Keep the heading aligned with the checkboxes inside the scroll view.
     private static void ListContacts()
     {
         bool editing = ModEntry.EditContacts.Value;
@@ -136,25 +174,31 @@ internal static class PhoneSettings
             b.Last.SetFlexible(1, 0);
         }
         b.BeginScrollFlexible();
-        bool any = false;
-        foreach (var contact in Contacts.Visible())
+        var rows = Contacts.Visible().Select(c => (Contact: c, Action: ListAction(c.Number))).ToList();
+        bool showColumn = rows.Any(row => row.Action != Repeat.Off);
+        if (showColumn)
         {
-            any = true;
-            string label = Contacts.Label(contact);
-            if (label != contact.Number.ToString()) label += $"   {contact.Number}";
-            if (ModEntry.AutoOrders.Value && contact.Order != Repeat.Off &&
-                Orders.Supports(contact.Number, StorePhoneClient.GetPhoneClientByNumber(contact.Number), contact.Order))
-                label += contact.Order == Repeat.Visit ? "   (Auto-call)" : $"   (Auto: {contact.Order})";
-            b.AddButton(label, () => Editor(contact));
-            b.Last.text.richText = false;
-            b.Last.SetPreferredSize(-1, 36).SetFlexible(1, 0);
+            b.BeginRow().AddFlexibleSpace().AddLabel("Auto");
+            b.Last.SetFixedWidth(AutoWidth);
+            b.End();
         }
-        if (!editing)
+        foreach (var row in rows) ContactRow(b, row.Contact, row.Action, showColumn);
+        if (!editing && rows.Count == 0)
+            b.AddLabel("Unlock a supplier or Odin, or restore a removed contact.");
+        if (editing) AddRestoreButtons(b);
+        b.End();
+        if (showColumn)
         {
-            if (!any) b.AddLabel("Unlock a supplier or Odin, or restore a removed contact.");
-            b.End().Show();
-            return;
+            if (rows.Any(row => row.Action == Repeat.Auto)) b.AddLabel(AutoHelp);
+            if (rows.Any(row => row.Action == Repeat.Visit))
+                b.AddLabel("For Odin, Auto invites him when he's available.");
         }
+        b.Show();
+    }
+
+    // Removed contacts can be restored without reactivating their previous orders.
+    private static void AddRestoreButtons(CustomUIBuilder b)
+    {
         foreach (var pair in PlayerStore.Instance.PhoneClientDict)
         {
             if (!Contacts.Unlocked(pair.Value) || !Contacts.Read(pair.Key).Hidden) continue;
@@ -166,13 +210,12 @@ internal static class PhoneSettings
             });
             b.Last.SetFlexible(1, 0);
         }
-        b.End().Show();
     }
 
-    // Keep the option indices aligned with Repeat.Off, Small and Large.
+    // The supplier dropdown follows Repeat up to the largest unlocked size.
     internal static string[] BatchOptions(StorePhoneClient client) => Orders.LargeUnlocked(client)
-        ? new[] { "Off", "Small batch", "Large batch" }
-        : new[] { "Off", "Small batch" };
+        ? new[] { "Off", "Auto", "Small batch", "Large batch" }
+        : new[] { "Off", "Auto", "Small batch" };
 
     private static void Editor(Contact contact)
     {
@@ -206,6 +249,7 @@ internal static class PhoneSettings
             b.AddLabel("Auto-order").AddDropdown(options, (int)selected, index => selected = (Repeat)index);
             var dropdown = b.Last.SetFlexible(1, 0);
             number?.OnInputChanged(value => dropdown.SetInteractable(value.Trim() == digits));
+            b.AddLabel(AutoHelp);
             if (client.phoneState == State.Introduction)
                 b.AddLabel("Call once for a free sample. Orders start after cooldown.");
         }

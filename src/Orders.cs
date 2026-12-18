@@ -30,7 +30,7 @@ internal static class Orders
     internal static bool Supports(long number, StorePhoneClient client, Repeat order) => order switch
     {
         Repeat.Visit => IsOdin(number, client),
-        Repeat.Small => IsSupplier(number, client),
+        Repeat.Auto or Repeat.Small => IsSupplier(number, client),
         Repeat.Large => IsSupplier(number, client) && LargeUnlocked(client),
         _ => false
     };
@@ -73,11 +73,19 @@ internal static class Orders
         return null;
     }
 
-    // Only execute the saved choice when the current call offers it.
-    private static bool Place(Contact contact, StorePhoneClient client)
+    // Resolve Auto against tonight's enabled choices. Fixed orders never substitute a different size.
+    private static bool Place(Contact contact, StorePhoneClient client, out Repeat order)
     {
+        order = contact.Order;
         if (!PhoneUIManager.WillAnswerCall(contact.Number)) return false;
-        var action = FindOrder(client.GetCallDialog(), OrderText(contact.Number, contact.Order));
+        var dialog = client.GetCallDialog();
+        if (order == Repeat.Auto) order = LargeUnlocked(client) ? Repeat.Large : Repeat.Small;
+        var action = FindOrder(dialog, OrderText(contact.Number, order));
+        if (action == null && contact.Order == Repeat.Auto && order == Repeat.Large)
+        {
+            order = Repeat.Small;
+            action = FindOrder(dialog, OrderText(contact.Number, order));
+        }
         if (action == null) return false;
         action();
         client.dialedBefore = true;
@@ -95,10 +103,10 @@ internal static class Orders
             {
                 var client = StorePhoneClient.GetPhoneClientByNumber(contact.Number);
                 if (client?.phoneState != State.Regular || !Supports(contact.Number, client, contact.Order)) continue;
-                bool placed = Place(contact, client);
-                string result = contact.Order == Repeat.Visit
+                bool placed = Place(contact, client, out var order);
+                string result = order == Repeat.Visit
                     ? (placed ? "Visit booked" : "Could not book visit")
-                    : (placed ? "Auto-ordered" : "Could not auto-order") + $" ({contact.Order})";
+                    : (placed ? "Auto-ordered" : "Could not auto-order") + $" ({order})";
                 PlayerStore.Instance.AddNightLog($"{result}: {client.displayName}",
                     placed ? "5c6f46" : "a04d33");
             }

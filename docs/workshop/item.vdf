@@ -6,5 +6,5 @@
     "previewfile"     "<absolute-preview-file>"
     "visibility"      "0"
     "title"           "Better Phonebook / 电话簿优化"
-    "changenote"      "1.0.4 - Added Auto-call for Odin. Auto-order shows Large batch only after it unlocks. 新增奥丁自动拨号。自动订货仅在解锁大批后显示该选项。"
+    "changenote"      "1.0.5 - Check Auto in the contact list to order the biggest unlocked batch or invite Odin. 在联系人列表中勾选 Auto，即可自动订购已解锁的最大批量或邀请奥丁。"
 }

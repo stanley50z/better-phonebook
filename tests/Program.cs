@@ -184,6 +184,7 @@ static class Checks
         AccessTools.Method(typeof(ModEntry), "FinishLine").Invoke(null, new object[] { phone });
         Check((float)delay[0] == 1.5f && !ended, "Normal call timing leaves end actions to the game");
         ModEntry.AutoOrders.Set(false);
+        Check(PhoneSettings.ListAction(56371) == Repeat.Off, "Pausing orders hides the list checkbox");
         Contacts.Edit(56371, "56371", "New name", Repeat.Off);
         Sleep();
         Check(store.futurStoreClientIdQueue.Count == 0 && store.nightLogs.Count == 0 &&
@@ -245,6 +246,8 @@ static class Checks
             !store.PhoneClientDict[4615].ShownInPhoneBook(), "Game Quick Dial respects live unlocks and literal mod names");
         Check(Contacts.Visible().Count() == 3 && !miner.dialedBefore,
             "Joe, introductions and late mod registrations appear without faking a call");
+        Check(PhoneSettings.ListAction(8376) == Repeat.Off && PhoneSettings.ListAction(777) == Repeat.Off &&
+            PhoneSettings.ListAction(1234) == Repeat.Off, "No Auto checkbox for Joe, mod contacts or manual numbers");
         Contacts.Save(0, 777, "矿石", Repeat.Off);
         Contacts.Save(0, 1234, "Custom", Repeat.Off);
         Check(Contacts.Visible().Count() == 4 && Contacts.Read(777).Name == "矿石",
@@ -308,7 +311,7 @@ static class Checks
         var store = NewStore();
         var client = store.PhoneClientDict[number];
         client.phoneState = State.Introduction;
-        string[] locked = { "Off", "Small batch" };
+        string[] locked = { "Off", "Auto", "Small batch" };
         Check(PhoneSettings.BatchOptions(client).SequenceEqual(locked), name + " hides Large before the sample");
         Contacts.Save(0, number, name, Repeat.Small);
         Sleep();
@@ -335,7 +338,7 @@ static class Checks
         Check(PhoneSettings.BatchOptions(client).SequenceEqual(locked), name + " hides locked Large during cooldown");
         for (int i = 0; i < days; i++) StorePhoneClient.OnEndDay();
         Check(PhoneSettings.BatchOptions(client).SequenceEqual(locked) && MenuSize(client) == 2,
-            name + " offers only Off and Small one below the game's unlock");
+            name + " offers Auto and Small one below the game's unlock");
         Contacts.Edit(number, number.ToString(), name, Repeat.Large);
         Check(Contacts.Read(number).Order == Repeat.Off, name + " cannot save a locked Large order");
         ModHelper.SetModData("better_phonebook", number.ToString(), "L" + name);
@@ -348,7 +351,7 @@ static class Checks
             name + " resets a legacy locked order to Off without losing the nickname");
         client.amountSpent++;
         Sleep();
-        Check(PhoneSettings.BatchOptions(client).SequenceEqual(new[] { "Off", "Small batch", "Large batch" }) &&
+        Check(PhoneSettings.BatchOptions(client).SequenceEqual(new[] { "Off", "Auto", "Small batch", "Large batch" }) &&
             MenuSize(client) == 3 && store.futurStoreClientIdQueue.Count == 2,
             name + " shows Large at the game's threshold without starting an order");
         Contacts.Edit(number, number.ToString(), name, Repeat.Small);
@@ -373,6 +376,38 @@ static class Checks
         client.phoneState = State.Regular;
         Sleep();
         Check(store.futurStoreClientIdQueue.Count == 4, name + " removing contact stops repeats");
+        AutoBatch(number, name, threshold);
+    }
+
+    // Follow one saved Auto schedule across a free sample, a reload, and the large batch unlock.
+    static void AutoBatch(long number, string name, int threshold)
+    {
+        var store = NewStore();
+        var client = store.PhoneClientDict[number];
+        client.phoneState = State.Introduction;
+        var action = PhoneSettings.ListAction(number);
+        Check(action == Repeat.Auto && PhoneSettings.BatchOptions(client)[(int)action] == "Auto",
+            name + " offers the same Auto mode in the list and editor");
+        Contacts.Save(number, number, name, action);
+        Sleep();
+        Check(store.futurStoreClientIdQueue.Count == 0, name + " Auto waits for the introduction");
+        client.phoneState = State.Regular;
+        client.amountSpent = threshold - 1;
+        AccessTools.Method(typeof(ModHook), "FireOnGameLoadedLate").Invoke(null, null);
+        Sleep();
+        Check(Contacts.Read(number).Order == Repeat.Auto && Contacts.Read(number).Name == name &&
+            client.stockType == 0 && store.nightLogs.Single().Contains("Auto-ordered (Small)"),
+            name + " Auto survives reload and orders Small while Large is locked");
+        client.amountSpent++;
+        for (int day = 0; day < client.cooldownDuration; day++) { StorePhoneClient.OnEndDay(); Sleep(); }
+        Check(store.futurStoreClientIdQueue.Count == 2 && client.stockType == 1 &&
+            store.nightLogs.Last().Contains("Auto-ordered (Large)") && Contacts.Read(number).Order == Repeat.Auto,
+            name + " Auto upgrades on the first eligible night and reports the size");
+        Contacts.Save(number, number, name, Repeat.Off);
+        for (int day = 0; day < client.cooldownDuration; day++) StorePhoneClient.OnEndDay();
+        Sleep();
+        Check(store.futurStoreClientIdQueue.Count == 2 && Contacts.Read(number).Name == name,
+            name + " clearing Auto stops repeats without cancelling deliveries or losing the alias");
     }
 
     // The game's regular supplier dialogue offers each unlocked batch plus hang-up.
@@ -396,7 +431,8 @@ static class Checks
         ModEntry.EditContacts.Set(false);
         Check(Contacts.Visible().Single().Number == number, "Odin appears in the orders-only gear");
         ModEntry.EditContacts.Set(true);
-        Contacts.Edit(number, "51189", "Odin", Repeat.Visit);
+        Check(PhoneSettings.ListAction(number) == Repeat.Visit, "Odin's Auto checkbox offers visits only");
+        Contacts.Edit(number, "51189", "Odin", PhoneSettings.ListAction(number));
         ModEntry.AutoOrders.Set(false);
         Contacts.Edit(number, "51189", "Visitor", Repeat.Off);
         Sleep();

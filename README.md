@@ -29,12 +29,13 @@ Click the small gear beside the phone's close button. The game opens a separate 
 
 - Choose **Add contact** for a custom number, or select an entry to edit its name and number. Clear a nickname to use the original name again.
 - Choose **Remove** to take a number off Quick Dial and cancel its repeats. The gear window lists removed game contacts under **Restore** while they're unlocked. To bring back a custom number, add it again.
-- Select Red Imp, Ashish, Caulson or Dale. Under **Auto-order**, choose an unlocked batch size and save. Call once for the free sample before repeats start.
-- Select **Odin Haraldsson** (51189), turn on **Auto-call** and save. The mod invites him overnight whenever he's available. He visits two days later. His five-day cooldown, crackdowns and blacklist still apply.
+- Check **Auto** beside Red Imp, Ashish, Caulson or Dale to order the biggest unlocked batch. The checkbox saves immediately. Call once for the free sample before repeats start. Auto switches from Small to Large as soon as you unlock it.
+- For a fixed size, click the supplier, choose **Small batch** or **Large batch** under **Auto-order** and save. The list shows the fixed size beside the number. Checking **Auto** replaces that choice. Uncheck it to stop repeats.
+- Check **Auto** beside **Odin Haraldsson** (51189) to invite him overnight whenever he's available. He visits two days later. His five-day cooldown, crackdowns and blacklist still apply.
 
 Each run stores its own names, numbers, hidden shortcuts and schedules in the game's mod data under `better_phonebook`. Changing a number cancels its schedule. A custom number needs a game or mod handler to answer it.
 
-Auto-order shows **Off** and **Small batch** until your purchases from that supplier unlock **Large batch**. Unlocking it leaves your selection alone. The mod orders only the size you choose. If an older save has a locked large order, it resets to **Off** on load. The morning report shows the order or visit. Blocked calls retry on a later night.
+Existing fixed orders keep their size. **Large batch** appears in the editor once your purchases from that supplier unlock it. A locked Large order from an older save resets to **Off** on load. The morning report shows the batch ordered or the visit booked. Blocked calls retry on a later night.
 
 Disabling the mod stops future calls. Previously booked deliveries and visits remain in the game. The game keeps per-run settings for later use.
 
@@ -49,7 +50,7 @@ dotnet run --project tests -c Release
 
 The checks run against the installed DLL and game assemblies in a separate process. They create disposable in-memory stores, substitute scene-dependent rendering, text lookup, logging and audio, and exercise the game's phone registry, dialogue choices, cooldowns and courier queue. They also run the game's scanner and verify patch signatures. They don't render the phone or touch player saves.
 
-For a live check, use a copy of a save. Unlock a supplier, open Quick Dial, call once and check for one sample shipment. Open a ready supplier and verify that the order choices wait for input. Open the gear, give the supplier a nickname and choose a small batch. Check that the nickname appears on Quick Dial and the morning report lists one order when the cooldown expires. Disable the mod and restart to verify normal Quick Dial and delivery behavior.
+For a live check, use a copy of a save. Unlock a supplier, open Quick Dial, call once and check for one sample shipment. Open the gear and check **Auto** beside the supplier. The list should stay open. Click the name and verify that the editor shows **Auto**. Save a nickname and check that the morning report shows one order for the biggest unlocked batch when the cooldown expires. Uncheck **Auto** to stop repeats. Disable the mod and restart to verify normal Quick Dial and delivery behavior.
 
 ## License
 
