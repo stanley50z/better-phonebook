@@ -51,6 +51,8 @@ Automated checks passed on Probably Stolen 1.0.1.6. No dependencies or extra per
   Pack materials automatically and unload full packs at 20. / 自动打包材料，满 20 自动移出。
 - [Drag Batteries from Chargers / 直接从充能器拖出电池](https://steamcommunity.com/sharedfiles/filedetails/?id=3858062919)\
   Take one battery without opening the charger. / 无需打开充能器就能取出一节电池。
+- [Better Counter / 卖货优化](https://steamcommunity.com/sharedfiles/filedetails/?id=3858717094)\
+  Fill the counter for a buyer in one click. / 一键为顾客上架。
 
 ---
 
